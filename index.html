@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Interaktif</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lora:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8B4513; /* Coklat tua */
+            --secondary-color: #f4f4f4; /* Abu-abu muda */
+            --text-dark: #333;
+            --text-light: #fff;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--secondary-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .calendar-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--text-light);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .calendar-header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: 20px;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            position: relative;
+        }
+        
+        .calendar-header h2 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        .calendar-body {
+            padding: 20px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 5px;
+        }
+
+        .weekdays {
+            font-weight: bold;
+            color: var(--primary-color);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .calendar-cell {
+            padding: 15px 5px;
+            font-size: 1.1em;
+            position: relative;
+        }
+
+        .calendar-cell.inactive {
+            color: #ccc;
+        }
+
+        .calendar-cell.event {
+            background-color: #fdd835; /* Kuning terang untuk menandai tanggal acara */
+            border-radius: 5px;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        .calendar-cell.event::after {
+            content: '❤️';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.8em;
+        }
+
+        .month-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--primary-color);
+            width: 100%;
+            padding: 10px 0;
+            margin-top: 20px;
+            border-radius: 50px;
+        }
+
+        .month-button {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            padding: 8px 15px;
+            margin: 0 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            border-radius: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .month-button:hover, .month-button.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <h2 id="current-month-year"></h2>
+        </div>
+        <div class="calendar-body">
+            <div class="calendar-grid weekdays">
+                <div>Min</div>
+                <div>Sen</div>
+                <div>Sel</div>
+                <div>Rab</div>
+                <div>Kam</div>
+                <div>Jum</div>
+                <div>Sab</div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                </div>
+        </div>
+    </div>
+
+    <div class="month-selector">
+        </div>
+
+    <script>
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        
+        // Atur tanggal acara Anda di sini
+        const eventDate = new Date("2026-09-21"); // Tahun-Bulan-Tanggal
+
+        const currentYear = eventDate.getFullYear();
+        let currentMonthIndex = eventDate.getMonth();
+
+        const calendarGrid = document.getElementById('calendar-grid');
+        const monthYearDisplay = document.getElementById('current-month-year');
+        const monthSelector = document.querySelector('.month-selector');
+
+        function renderCalendar() {
+            const firstDayOfMonth = new Date(currentYear, currentMonthIndex, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
+            
+            monthYearDisplay.textContent = `${monthNames[currentMonthIndex]} ${currentYear}`;
+            calendarGrid.innerHTML = ''; // Kosongkan kalender
+
+            // Tambahkan sel kosong untuk hari-hari sebelum tanggal 1
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.classList.add('calendar-cell', 'inactive');
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            // Tambahkan sel untuk setiap hari di bulan
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.classList.add('calendar-cell');
+                dayCell.textContent = day;
+                
+                // Tandai tanggal acara jika cocok
+                if (currentYear === eventDate.getFullYear() && currentMonthIndex === eventDate.getMonth() && day === eventDate.getDate()) {
+                    dayCell.classList.add('event');
+                }
+                
+                calendarGrid.appendChild(dayCell);
+            }
+        }
+
+        function renderMonthSelector() {
+            monthSelector.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const monthButton = document.createElement('button');
+                monthButton.classList.add('month-button');
+                monthButton.textContent = monthNames[i].substring(0, 3); // Singkatan 3 huruf
+                if (i === currentMonthIndex) {
+                    monthButton.classList.add('active');
+                }
+                monthButton.addEventListener('click', () => {
+                    currentMonthIndex = i;
+                    renderCalendar();
+                    updateActiveButton();
+                });
+                monthSelector.appendChild(monthButton);
+            }
+        }
+
+        function updateActiveButton() {
+            const buttons = monthSelector.querySelectorAll('.month-button');
+            buttons.forEach((btn, index) => {
+                btn.classList.toggle('active', index === currentMonthIndex);
+            });
+        }
+
+        // Jalankan fungsi saat halaman dimuat
+        renderCalendar();
+        renderMonthSelector();
+    </script>
+
+</body>
+</html>
